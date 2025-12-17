@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; color:#222; }
+    h1 { text-align:center; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; }
+    th, td { padding:10px; border:1px solid #ddd; text-align:center; }
+    th { background:#f0f0f0; }
+    tr.ok { background:#f7fff7; }
+    tr.fail { background:#fff7f7; }
+    .sig { margin-top:30px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <h1>Full Speedtest Report</h1>
+  <p>Generated: {{ ansible_date_time.iso8601 }}</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Location</th>
+        <th>Download (Mbps)</th>
+        <th>Upload (Mbps)</th>
+        <th>Ping (ms)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in parsed_results %}
+      <tr class="{{ 'fail' if r.status == 'fail' else 'ok' }}">
+        <td>{{ r.server }}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.download) }}{% endif %}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.upload) }}{% endif %}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.ping) }}{% endif %}</td>
+        <td>{{ r.status }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="sig">DCU Automation</div>
+</body>
+</html>
+

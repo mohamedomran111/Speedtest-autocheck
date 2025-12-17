@@ -1,0 +1,71 @@
+---
+# ===============================================================
+# Run speedtest for each server and save structured results
+# ===============================================================
+
+- name: Ensure results directory exists
+  file:
+    path: "{{ local_results_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+
+# -------------------------------------------------------
+# Run speedtest for each server — WITH RETRIES
+# -------------------------------------------------------
+- name: Run speedtests for all servers
+  command: speedtest --server-id={{ item.id }} --format=json
+  register: st_raw
+  retries: 3
+  delay: 120
+  until: st_raw.rc == 0
+  loop: "{{ speedtest_servers }}"
+  loop_control:
+    loop_var: item
+  delegate_to: localhost
+
+# -------------------------------------------------------
+# Build list of raw results
+# -------------------------------------------------------
+- name: Build speedtest_results fact
+  set_fact:
+    speedtest_results: "{{ speedtest_results | default([]) + [ {
+      'server': item.item.name,
+      'output': item.stdout | default(''),
+      'status': ('success' if item.rc == 0 else 'fail')
+    } ] }}"
+  loop: "{{ st_raw.results }}"
+  loop_control:
+    loop_var: item
+  delegate_to: localhost
+
+# -------------------------------------------------------
+# Save raw JSON results
+# -------------------------------------------------------
+- name: Save raw JSON files
+  copy:
+    content: "{{ item.output }}"
+    dest: "{{ local_results_dir }}/speedtest_{{ item.server }}.json"
+  loop: "{{ speedtest_results }}"
+  loop_control:
+    loop_var: item
+  delegate_to: localhost
+
+# -------------------------------------------------------
+# Parse into structured list
+# -------------------------------------------------------
+- name: Convert raw to parsed results
+  set_fact:
+    parsed_results: "{{ parsed_results | default([]) + [ {
+      'server': item.server,
+      'download': ((item.output | from_json).download.bandwidth | float * 8 / 1_000_000) if item.status == 'success' else 0,
+      'upload':   ((item.output | from_json).upload.bandwidth   | float * 8 / 1_000_000) if item.status == 'success' else 0,
+      'ping':     ((item.output | from_json).ping.latency)      if item.status == 'success' else 0,
+      'status': item.status
+    } ] }}"
+  loop: "{{ speedtest_results }}"
+  loop_control:
+    loop_var: item
+  delegate_to: localhost
+...
+

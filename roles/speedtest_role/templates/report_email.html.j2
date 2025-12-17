@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; font-size:14px; color:#222; }
+    h2 { margin-bottom: 6px; }
+    table { width:100%; border-collapse: collapse; margin-top:10px; }
+    th, td { padding:10px; border:1px solid #e0e0e0; text-align:center; }
+    th { background:#f5f7fa; font-weight:600; }
+    tr.ok { background:#e9f8ee; }
+    tr.fail { background:#fff2f2; }
+    .status-ok { color: #1b7a1b; font-weight:600; }
+    .status-fail { color: #a70000; font-weight:700; }
+    .footer { margin-top:18px; font-size:13px; color:#666; }
+    .signature { margin-top:20px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <h2>Speedtest Report - {{ ansible_date_time.date }}</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Location</th>
+        <th>Download (Mbps)</th>
+        <th>Upload (Mbps)</th>
+        <th>Ping (ms)</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in parsed_results %}
+      <tr class="{{ 'fail' if r.status == 'fail' else 'ok' }}">
+        <td>{{ r.server }}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.download) }}{% endif %}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.upload) }}{% endif %}</td>
+        <td>{% if r.status == 'fail' %}N/A{% else %}{{ '%.2f'|format(r.ping) }}{% endif %}</td>
+        <td>
+          {% if r.status == 'fail' %}
+            <span class="status-fail">❌ FAILED</span>
+          {% else %}
+            <span class="status-ok">✅ OK</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+<div style="
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: #333;
+    margin-top: 25px;
+    padding-top: 10px;
+    border-top: 1px solid #ccc;
+">
+  <strong style="font-size: 16px; color: #0d6efd;">DCU Automation</strong><br>
+  <span style="color: #555;">Automated Reporting System</span>
+</div>
+
+</body>
+</html>
+

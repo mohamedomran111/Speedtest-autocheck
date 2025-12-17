@@ -1,0 +1,16 @@
+---
+- name: Ensure speedtest CLI installed on RedHat
+  become: true
+  dnf:
+    name: speedtest
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Ensure speedtest CLI installed on Debian/Ubuntu
+  become: true
+  apt:
+    name: speedtest
+    state: present
+    update_cache: yes
+  when: ansible_os_family == "Debian"
+...

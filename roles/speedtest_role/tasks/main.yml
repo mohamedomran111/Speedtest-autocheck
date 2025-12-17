@@ -1,0 +1,40 @@
+---
+# ===============================================================
+# Main task file for speedtest_role
+# ===============================================================
+
+- name: Install Speedtest CLI
+  include_tasks: install-speedtest.yml
+
+- name: Run speedtests with retry + build results
+  include_tasks: run-speedtest.yaml
+
+- name: Build final report
+  include_tasks: build-report.yaml
+
+- name: Send email report
+  include_tasks: send-mail.yaml
+
+# ===============================================================
+# OPTIONAL: Schedule cron job (DISABLED for now)
+# To enable: just remove the "#" from the below block
+# ===============================================================
+
+# - name: Schedule weekly speedtest (Sunday 10 AM)
+#   cron:
+#     name: "Run speedtest weekly"
+#     minute: "0"
+#     hour: "10"
+#     weekday: "0"
+#     job: "/usr/bin/ansible-playbook /ansible-labs/labs/speedtest-auto/speedtest-playbook.yaml --vault-password-file /.vault_pass.txt"
+
+- name: Temporary cron test (runs once at specific time)
+  cron:
+    name: "speedtest temporary test"
+    minute: "50"
+    hour: "18"
+    job: "/usr/bin/ansible-playbook /ansible-labs/labs/speedtest-auto/speedtest-playbook.yaml --vault-password-file /.vault_pass.txt"
+    user: root
+
+...
+

@@ -1,0 +1,21 @@
+---
+- name: Ensure reports directory exists
+  file:
+    path: "{{ local_reports_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+
+- name: Build HTML table for email
+  template:
+    src: report_email.html.j2
+    dest: "{{ local_reports_dir }}/email_report.html"
+  delegate_to: localhost
+
+- name: Build full HTML report
+  template:
+    src: report_full.html.j2
+    dest: "{{ report_output }}"
+  delegate_to: localhost
+...
+

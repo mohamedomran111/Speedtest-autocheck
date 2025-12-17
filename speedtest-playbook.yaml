@@ -1,0 +1,13 @@
+---
+- name: Speedtest Run
+  hosts: speedtest_hosts
+  gather_facts: yes
+  serial: 1
+  vars_files:
+    - vars/main.yml
+    - vault/secrets.yaml
+
+  roles:
+    - speedtest_role
+...
+

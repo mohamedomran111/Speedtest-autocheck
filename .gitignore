@@ -1,0 +1,15 @@
+# Ansible
+*.retry
+*.log
+
+# Results & Reports
+results/
+reports/
+
+# Vault / Secrets
+vault/
+*.vault
+*.secret
+
+# OS
+.DS_Store

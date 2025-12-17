@@ -1,0 +1,29 @@
+# path on remote managed hosts where speedtest will write JSON
+results_remote_path: "/tmp/speedtest_results_remote"
+
+# local paths on the controller (project root)
+local_project_root: "/ansible-labs/labs/speedtest-auto"
+local_results_dir: "{{ local_project_root }}/results"
+local_reports_dir: "{{ local_project_root }}/reports"
+
+# final HTML report output
+report_output: "{{ local_reports_dir }}/speedtest_report.html"
+
+# wait time between each speedtest server to avoid blocking
+pause_seconds_between_tests: 60
+
+# vars file for speedtest_role
+speedtest_servers:
+  - { id: 23967, name: "6th_of_October" }
+  - { id: 16744, name: "Cairo-ALMAZA" }
+  - { id: 52806, name: "Kafr_El_Sheikh" }
+  - { id: 51343, name: "Giza" }
+  - { id: 51167, name: "Ismailia" }
+  - { id: 58116, name: "Minya" }
+  - { id: 58115, name: "Asyut" }
+  - { id: 60297, name: "Banha" }
+  - { id: 60296, name: "Damanhour" }
+  - { id: 49379, name: "Tanta" }
+  - { id: 29440, name: "Cairo-RODA" }
+  - { id: 27953, name: "Beni_Suef" }
+  - { id: 27652, name: "Alexandria" }

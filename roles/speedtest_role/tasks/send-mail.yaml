@@ -1,0 +1,15 @@
+---
+- name: Send Email with HTML body
+  community.general.mail:
+    host: "{{ smtp_server }}"
+    port: "{{ smtp_port }}"
+    username: "{{ smtp_user }}"
+    password: "{{ vault_smtp_password }}"
+    to: "{{ mail_to }}"
+    from: "{{ mail_from }}"
+    subject: "{{ mail_subject }} - {{ ansible_date_time.date }}"
+    subtype: html
+    body: "{{ lookup('file', local_reports_dir + '/email_report.html') }}"
+  delegate_to: localhost
+...
+

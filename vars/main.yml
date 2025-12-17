@@ -1,0 +1,11 @@
+# ------------ Email Settings ------------
+mail_from: "mohamed.techdev1@gmail.com"
+mail_to: "mohamed.techdev1@gmail.com"
+
+smtp_server: "smtp.gmail.com"
+smtp_port: 587
+smtp_user: "mohamed.techdev1@gmail.com"
+smtp_password: "{{ vault_smtp_password }}"
+
+mail_subject: "Speedtest Weekly Report"
+

@@ -1,0 +1,24 @@
+---
+- name: Ensure local project results directory exists (on controller)
+  delegate_to: localhost
+  file:
+    path: "{{ local_results_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Fetch produced speedtest JSON files from remote hosts to controller
+  fetch:
+    src: "{{ results_remote_path }}/speedtest_{{ item.name }}.json"
+    dest: "{{ local_results_dir }}/{{ inventory_hostname }}/"
+    flat: yes
+  loop: "{{ speedtest_servers }}"
+  ignore_errors: yes
+
+- name: Report fetch failures (for debug)
+  delegate_to: localhost
+  debug:
+    msg: "Some fetches may have failed for host {{ inventory_hostname }} — check /ansible-labs/labs/speedtest-auto/results/{{ inventory_hostname }}/"
+  when: ansible_failed_result is defined and ansible_failed_result | bool
+  # note: ansible_failed_result may not be set; this debug is informational only
+...
+
